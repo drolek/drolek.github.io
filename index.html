@@ -1,12 +1,347 @@
-<div
-	style="
-		font-size: 12rem;
-		width: 100%;
-		height: 100%;
-		justify-content: center;
-		align-items: center;
-		display: flex;
-	"
->
-	<a href="https://github.com/drolek" style="text-decoration: none;">&#128515;</a>
-</div>
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="theme-color" content="#eeeadf">
+	<meta name="description" content="Warsztat 8R">
+	<title>Warsztat 8R</title>
+	<style>
+		:root {
+			color-scheme: light;
+			font-family: "Courier New", Courier, monospace;
+			--tilt-x: -7deg;
+			--tilt-y: 9deg;
+			--look-x: 0px;
+			--look-y: 0px;
+		}
+
+		* {
+			box-sizing: border-box;
+		}
+
+		html,
+		body {
+			width: 100%;
+			height: 100%;
+			margin: 0;
+		}
+
+		body {
+			overflow: hidden;
+			background:
+				radial-gradient(circle at 50% 46%, rgba(255, 255, 255, .8) 0 12%, transparent 44%),
+				#eeeadf;
+		}
+
+		.portal {
+			display: grid;
+			width: 100%;
+			height: 100%;
+			place-items: center;
+			color: #171714;
+			text-decoration: none;
+			cursor: pointer;
+			-webkit-tap-highlight-color: transparent;
+		}
+
+		.scene {
+			position: relative;
+			width: min(78vw, 31rem);
+			aspect-ratio: 1;
+			perspective: 950px;
+			transform: translateY(-1.2rem);
+		}
+
+		.creature {
+			position: absolute;
+			inset: 19%;
+			z-index: 3;
+			transform-style: preserve-3d;
+			animation: levitate 5.7s ease-in-out infinite;
+		}
+
+		.face {
+			position: absolute;
+			inset: 0;
+			border: 2px solid rgba(59, 25, 0, .28);
+			border-radius: 48% 52% 46% 54% / 51% 47% 53% 49%;
+			background:
+				radial-gradient(circle at 32% 25%, rgba(255, 255, 255, .95) 0 2%, rgba(255, 255, 255, .42) 3%, transparent 14%),
+				radial-gradient(circle at 40% 38%, #fff96b 0 12%, #ffd228 35%, #f18700 72%, #b73108 100%);
+			box-shadow:
+				inset -2.8rem -2.2rem 3.5rem rgba(98, 16, 0, .32),
+				inset 1.2rem 1.2rem 2.2rem rgba(255, 255, 192, .68),
+				0 2.8rem 3.3rem -2.2rem rgba(58, 32, 7, .62);
+			transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+			transform-style: preserve-3d;
+			transition: transform 120ms ease-out, filter 220ms ease;
+			will-change: transform;
+		}
+
+		.face::before {
+			position: absolute;
+			inset: 5%;
+			border: 1px solid rgba(255, 255, 255, .25);
+			border-radius: inherit;
+			content: "";
+			transform: translateZ(8px);
+		}
+
+		.eye {
+			position: absolute;
+			top: 28%;
+			width: 23%;
+			aspect-ratio: .78;
+			overflow: hidden;
+			border: 2px solid #21160f;
+			border-radius: 52% 48% 48% 52% / 58% 56% 44% 42%;
+			background: #fffdf0;
+			box-shadow: inset .3rem -.45rem .7rem rgba(190, 96, 24, .22), 0 .3rem .5rem rgba(90, 33, 0, .22);
+			transform: translateZ(34px);
+			animation: blink 7.4s infinite;
+		}
+
+		.eye--left {
+			left: 21%;
+			rotate: -8deg;
+		}
+
+		.eye--right {
+			right: 19%;
+			top: 25%;
+			width: 20%;
+			rotate: 11deg;
+			animation-delay: 90ms;
+		}
+
+		.pupil {
+			position: absolute;
+			top: 42%;
+			left: 50%;
+			width: 45%;
+			aspect-ratio: 1;
+			border-radius: 50%;
+			background: radial-gradient(circle at 34% 28%, #fff 0 8%, #191714 10% 100%);
+			transform: translate(calc(-50% + var(--look-x)), calc(-50% + var(--look-y)));
+			transition: transform 90ms linear;
+		}
+
+		.nose {
+			position: absolute;
+			top: 49%;
+			left: 49%;
+			width: 8%;
+			aspect-ratio: .9;
+			border-radius: 62% 38% 54% 46%;
+			background: linear-gradient(145deg, #ffd64d, #c74a08);
+			box-shadow: .2rem .25rem .35rem rgba(92, 25, 0, .35);
+			transform: translateZ(47px) rotate(13deg);
+		}
+
+		.mouth {
+			position: absolute;
+			bottom: 19%;
+			left: 29%;
+			width: 45%;
+			height: 22%;
+			overflow: hidden;
+			border: 2px solid #33130b;
+			border-radius: 15% 20% 52% 48% / 18% 25% 75% 82%;
+			background: radial-gradient(ellipse at 50% 110%, #ef546a 0 33%, #5e1422 35% 100%);
+			box-shadow: inset 0 .4rem .8rem #2d090b, 0 .25rem .35rem rgba(95, 25, 0, .2);
+			transform: translateZ(31px) rotate(-4deg);
+			transition: height 220ms ease, width 220ms ease, left 220ms ease;
+		}
+
+		.tooth {
+			position: absolute;
+			top: -1px;
+			left: 20%;
+			width: 25%;
+			height: 34%;
+			border-radius: 0 0 38% 42%;
+			background: #fffdf0;
+			box-shadow: inset -.12rem -.1rem .1rem rgba(181, 144, 82, .32);
+		}
+
+		.halo {
+			position: absolute;
+			inset: 16% 2%;
+			z-index: 2;
+			border: clamp(.32rem, 1vw, .55rem) solid #221d19;
+			border-right-color: #ff3b18;
+			border-left-color: #1687ff;
+			border-radius: 50%;
+			box-shadow: 0 0 0 1px rgba(255, 255, 255, .65), 0 .5rem 1.2rem rgba(65, 30, 6, .18);
+			transform: rotateX(68deg) rotateZ(-12deg);
+			animation: orbit 9s linear infinite;
+		}
+
+		.halo::after {
+			position: absolute;
+			top: 50%;
+			right: -1rem;
+			width: 1.4rem;
+			aspect-ratio: 1;
+			border: 2px solid #14130f;
+			border-radius: 50%;
+			background: #c7ff19;
+			box-shadow: inset -.28rem -.22rem .35rem rgba(27, 82, 0, .35);
+			content: "";
+			transform: translateY(-50%);
+		}
+
+		.satellite {
+			position: absolute;
+			z-index: 5;
+			width: 3.2rem;
+			aspect-ratio: 1;
+			overflow: hidden;
+			border: 2px solid #171714;
+			border-radius: 50%;
+			background: #fffdf0;
+			box-shadow: inset -.5rem -.45rem .65rem rgba(85, 103, 122, .25), 0 .7rem 1rem rgba(56, 30, 9, .18);
+		}
+
+		.satellite--one {
+			top: 12%;
+			right: 9%;
+			animation: drift-one 6.2s ease-in-out infinite;
+		}
+
+		.satellite--two {
+			bottom: 16%;
+			left: 5%;
+			width: 2rem;
+			animation: drift-two 5.1s ease-in-out infinite;
+		}
+
+		.satellite .pupil {
+			width: 48%;
+		}
+
+		.signature {
+			position: absolute;
+			right: 0;
+			bottom: -1.4rem;
+			left: 0;
+			margin: 0;
+			font-size: .68rem;
+			font-weight: 700;
+			letter-spacing: .18em;
+			text-align: center;
+			text-transform: uppercase;
+			opacity: .48;
+			transition: letter-spacing 250ms ease, opacity 250ms ease;
+		}
+
+		.portal:is(:hover, :focus-visible) .face {
+			filter: saturate(1.15) contrast(1.03);
+		}
+
+		.portal:is(:hover, :focus-visible) .mouth {
+			bottom: 17%;
+			left: 31%;
+			width: 40%;
+			height: 27%;
+		}
+
+		.portal:is(:hover, :focus-visible) .signature {
+			letter-spacing: .3em;
+			opacity: .9;
+		}
+
+		.portal:focus-visible {
+			outline: .2rem dashed #171714;
+			outline-offset: -.8rem;
+		}
+
+		.portal:active .scene {
+			transform: translateY(-1.2rem) scale(.95) rotate(2deg);
+		}
+
+		@keyframes levitate {
+			0%, 100% { transform: translateY(0) rotate(-1deg); }
+			50% { transform: translateY(-.9rem) rotate(1.5deg); }
+		}
+
+		@keyframes orbit {
+			to { transform: rotateX(68deg) rotateZ(348deg); }
+		}
+
+		@keyframes blink {
+			0%, 45%, 48%, 100% { scale: 1 1; }
+			46.5% { scale: 1 .06; }
+		}
+
+		@keyframes drift-one {
+			0%, 100% { transform: translate(0, 0) rotate(-8deg); }
+			50% { transform: translate(.7rem, -1rem) rotate(13deg); }
+		}
+
+		@keyframes drift-two {
+			0%, 100% { transform: translate(0, 0); }
+			50% { transform: translate(-.4rem, .7rem); }
+		}
+
+		@media (max-width: 38rem) {
+			.scene {
+				width: min(94vw, 29rem);
+			}
+
+			.satellite--one {
+				right: 7%;
+			}
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			*,
+			*::before,
+			*::after {
+				scroll-behavior: auto !important;
+				animation-duration: .001ms !important;
+				animation-iteration-count: 1 !important;
+				transition-duration: .001ms !important;
+			}
+		}
+	</style>
+</head>
+<body>
+	<a class="portal" href="https://github.com/drolek" aria-label="Przejdź do profilu drolek na GitHubie">
+		<main class="scene" aria-hidden="true">
+			<div class="halo"></div>
+			<div class="creature">
+				<div class="face">
+					<div class="eye eye--left"><span class="pupil"></span></div>
+					<div class="eye eye--right"><span class="pupil"></span></div>
+					<div class="nose"></div>
+					<div class="mouth"><span class="tooth"></span></div>
+				</div>
+			</div>
+			<div class="satellite satellite--one"><span class="pupil"></span></div>
+			<div class="satellite satellite--two"><span class="pupil"></span></div>
+			<p class="signature">github / drolek ↗</p>
+		</main>
+	</a>
+	<script>
+		const root = document.documentElement;
+		let frame;
+
+		function follow(event) {
+			cancelAnimationFrame(frame);
+			frame = requestAnimationFrame(() => {
+				const x = event.clientX / window.innerWidth - 0.5;
+				const y = event.clientY / window.innerHeight - 0.5;
+
+				root.style.setProperty("--tilt-x", `${-y * 20 - 4}deg`);
+				root.style.setProperty("--tilt-y", `${x * 24}deg`);
+				root.style.setProperty("--look-x", `${x * 9}px`);
+				root.style.setProperty("--look-y", `${y * 7}px`);
+			});
+		}
+
+		window.addEventListener("pointermove", follow, { passive: true });
+	</script>
+</body>
+</html>
